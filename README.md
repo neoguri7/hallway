@@ -21,7 +21,57 @@ BREADTH·CROSSCHECK + synth 모드입니다. (피드백/REVIEW는 이 저장소 
 | `prompts/analyze-code.md` | 코드 모드 프롬프트 템플릿 (`/analyze-code`) |
 | `install.sh` | 확장 + 템플릿 설치 |
 | `orchestrate.mjs` | tmux/수동 터미널 없이 팀을 한 명령으로 자동 실행 (SDK) |
-| `test/` | 단위·통합·로더·실모델 테스트 |
+| `package.json` | **pi 패키지 매니페스트** (확장+프롬프트 선언, 다른 기기 설치/업데이트용) |
+| `test/` | 단위·통합·로더·패키지·실모델 테스트 |
+
+## 다른 기기 설치 & 업데이트 (pi 패키지)
+
+이 폴더는 `package.json`의 `pi` 키(extensions/prompts)로 묶인 **pi 패키지**라서
+방금 설치는 물론 **다른 기기에서도 설치/업데이트**가 가능하다.
+
+### git 저장소로 배포 (권장 — 수정 반영이 간단)
+
+1. 원격 저장소에 푸시 (예: `git@github.com:<USER>/hallway.git`) — `package.json`의 `repository.url`을 실제 주소로 교체.
+2. 각 기기에서:
+
+   ```bash
+   pi install git:github.com/<USER>/hallway      # ref 미지정 = 기본 브랜치 HEAD 추적
+   pi list                                        # 등록 확인
+   ```
+
+3. **수정 반영**: 로컬에서 고친 뒤 원격에 푸시하고, 각 기기에서:
+
+   ```bash
+   pi update --all          # pi + 패키지(클론 재조정) + 모델 캐시 갱신
+   # 또는 패키지만: pi update --extensions
+   ```
+
+   ref를 tag/commit으로 고정했다면 새 tag로 `pi install git:…@vN` 로 이동.
+
+### npm으로 배포 (선택)
+
+```bash
+npm publish            # 버전을 package.json에서 올린 뒤
+# 각 기기:
+pi install npm:hallway
+# 수정 반영: 새 버전 publish 후 pi update npm:hallway (또는 pi update --all)
+```
+
+### 로컬 경로(테스트용)
+
+```bash
+pi install /home/marti/repos/hallway
+```
+
+> 설치 시 확장+프롬프트가 함께 뜬다. `/analyze-paper`, `/analyze-code` 슬래시 커맨드 확인.
+> `orchestrate.mjs`도 패키지에 포함되어 설치 경로(`~/.pi/agent/git/…/orchestrate.mjs`
+> 또는 npm 디렉터리)에서 그대로 실행 가능.
+
+### 배포 전 검증
+
+```bash
+node test/package.test.mjs   # 매니페스트가 확장+프롬프트를 로드하는지 확인
+```
 
 ## 설치
 
@@ -65,7 +115,7 @@ pi의 `context` 훅이 각 세션에 자동 수신 → lead가 종합해 `--out`
 ## 테스트
 
 ```bash
-./test/run-all.sh        # 전송 + 확장 로직 + 실제 pi 로더 (오프라인)
+./test/run-all.sh        # 전송 + 확장 로직 + 실제 pi 로더 + 패키지 로드 (오프라인)
 node test/live.test.mjs  # 실모델 openrouter/deepseek end-to-end (소액 토큰)
 ```
 
