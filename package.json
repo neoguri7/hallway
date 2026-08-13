@@ -1,0 +1,28 @@
+{
+  "name": "hallway",
+  "version": "0.1.0",
+  "description": "pi용 unified 분석 모드 — 수동인지(AgentRadio) 멀티에이전트 확장 + 논문/코드 분석 템플릿",
+  "keywords": ["pi-package", "agentradio", "multi-agent", "analysis", "passive-awareness"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<USER>/hallway.git"
+  },
+  "files": [
+    "index.ts",
+    "log.ts",
+    "prompts/",
+    "orchestrate.mjs"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "pi": {
+    "extensions": ["./index.ts"],
+    "prompts": ["./prompts"]
+  }
+}
